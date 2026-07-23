@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check bash syntax
+        run: |
+          for f in ptc-cli.sh tests/*.sh; do
+            bash -n "$f"
+          done
+
+      # Informational for now: shellcheck flags style as well as bugs, so it does
+      # not gate the build yet. Triage its output before making it blocking.
+      - name: shellcheck (non-blocking)
+        continue-on-error: true
+        run: shellcheck ptc-cli.sh tests/*.sh
+
+      - name: Run test suites
+        run: bash tests/run-all.sh
